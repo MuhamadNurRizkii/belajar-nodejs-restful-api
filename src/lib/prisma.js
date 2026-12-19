@@ -1,13 +1,15 @@
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import { PrismaClient } from "../../generated/prisma/client.js";
+import { PrismaClient } from "../../generated/prisma/client.ts";
 import { logger } from "../application/logging.js";
 
 const adapter = new PrismaMariaDb({
+  port: Number(process.env.DATABASE_PORT),
   host: process.env.DATABASE_HOST,
   user: process.env.DATABASE_USER,
   password: process.env.DATABASE_PASSWORD,
   database: process.env.DATABASE_NAME,
+  allowPublicKeyRetrieval: true,
   connectionLimit: 5,
 });
 
