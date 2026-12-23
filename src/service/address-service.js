@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma.js";
-import { getContactValidation } from "../validation/contact-validation";
-import { ResponseError } from "../error/response-error";
+import { getContactValidation } from "../validation/contact-validation.js";
+import { ResponseError } from "../error/response-error.js";
 import {
   createAddressValidation,
   getAddressValidation,

@@ -1,4 +1,4 @@
-import { prisma } from "../lib/prisma";
+import { prisma } from "../lib/prisma.js";
 
 export const authMiddleware = async (request, response, next) => {
   const token = request.get("Authorization");
