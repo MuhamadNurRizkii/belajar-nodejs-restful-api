@@ -1,10 +1,13 @@
 import { prisma } from "../lib/prisma.js";
 import { getContactValidation } from "../validation/contact-validation";
 import { ResponseError } from "../error/response-error";
-import { createAddressValidation } from "../validation/address-validation";
+import {
+  createAddressValidation,
+  getAddressValidation,
+} from "../validation/address-validation";
 import { validate } from "../validation/validation.js";
 
-const create = async (user, contactId, request) => {
+const checkContactMustExists = async (user, contactId) => {
   contactId = validate(getContactValidation, contactId);
 
   const totalContactInDatabase = await prisma.contact.count({
@@ -18,6 +21,11 @@ const create = async (user, contactId, request) => {
     throw new ResponseError(404, "contact is not found");
   }
 
+  return contactId;
+};
+
+const create = async (user, contactId, request) => {
+  contactId = await checkContactMustExists(user, contactId);
   const address = validate(createAddressValidation, request);
   address.contact_id = contactId;
 
@@ -34,6 +42,33 @@ const create = async (user, contactId, request) => {
   });
 };
 
+const get = async (user, contactId, addressId) => {
+  contactId = await checkContactMustExists(user, contactId);
+  addressId = validate(getAddressValidation, addressId);
+
+  const address = await prisma.address.findFirst({
+    where: {
+      contact_id: contactId,
+      id: addressId,
+    },
+    select: {
+      id: true,
+      street: true,
+      city: true,
+      province: true,
+      country: true,
+      postal_code: true,
+    },
+  });
+
+  if (!address) {
+    throw new ResponseError(404, "address is not found");
+  }
+
+  return address;
+};
+
 export default {
   create,
+  get,
 };
